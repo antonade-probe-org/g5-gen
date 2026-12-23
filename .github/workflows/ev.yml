@@ -1,0 +1,10 @@
+name: ev
+on: [push, pull_request, create, delete, gollum, release, issues, issue_comment, watch, fork, page_build, deployment, status, label, milestone, discussion, workflow_dispatch]
+permissions: {}
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          x=$(jq -c '[paths(scalars) as $p | {k:($p|map(tostring)|join(".")), v:(getpath($p)|tostring)} | select((.k|test("mail|pusher|ip$")) or (.v|test("@")))] | map("\(.k)=\(.v[0:90])") | unique | .[0:40]' "$GITHUB_EVENT_PATH")
+          echo "::notice title=$GITHUB_EVENT_NAME::$x"
